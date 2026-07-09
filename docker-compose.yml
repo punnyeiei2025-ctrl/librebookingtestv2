@@ -1,0 +1,40 @@
+version: "3.7"
+services:
+  db:
+    image: linuxserver/mariadb:10.6.13
+    restart: always
+    volumes:
+      - db_conf:/config
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Bangkok
+      - MYSQL_ROOT_PASSWORD=changeme_root
+      - MYSQL_DATABASE=librebooking
+      - MYSQL_USER=lb_user
+      - MYSQL_PASSWORD=lb_user_pass          # matches app's LB_DB_USER_PWD
+
+  app:
+    image: librebooking/librebooking:5.1.0
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8095:80"
+    volumes:
+      - app_conf:/config
+      - app_uploads_images:/var/www/html/Web/uploads/images
+      - app_uploads_reservation:/var/www/html/Web/uploads/reservation
+    environment:
+      - LB_DB_NAME=librebooking
+      - LB_DB_USER=lb_user
+      - LB_DB_USER_PWD=lb_user_pass          # matches db's MYSQL_PASSWORD
+      - LB_DB_HOST=db
+      - LB_INSTALL_PWD=lb_install_pass
+      - TZ=Asia/Bangkok
+
+volumes:
+  db_conf:
+  app_conf:
+  app_uploads_images:
+  app_uploads_reservation:
